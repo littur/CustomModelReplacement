@@ -6,7 +6,7 @@
 
 **前置要求**：游戏版本为 **Patch 1.14**，已安装 **Darktide Mod Loader**、**DMF** 和 **CustomAssets 2.x / 3.0.0+**（支持 API 1 / 2，推荐 3.0.0）。
 
-暂勿与 PlayerModelHub 同时替换同一职业（避免双重模型冲突）。
+暂勿与其它模型更换模组同时替换同一职业（避免双重模型冲突）。
 
 1. **解压到 `mods` 目录**  
    解压 `CustomModelReplacement-v1.0-Edit.zip`（或纯净框架包 `CustomModelReplacement-Core-v1.0.zip`），将里面的 **`cmr`** 文件夹复制到游戏根目录的 `mods` 文件夹下：
