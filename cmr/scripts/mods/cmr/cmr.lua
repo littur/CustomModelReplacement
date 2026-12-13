@@ -36,12 +36,12 @@ function mod.register_asset_provider(adapter)
     assert(not provider and type(adapter.ready) == "function", "Invalid or duplicate IAS asset provider")
     provider = adapter
 end
-function mod.assets_ready(entry) return registry:ready(entry, provider) end
+function mod.assets_ready(entry, keys) return registry:ready(entry, provider, keys) end
 mod.register_asset_provider(custom_assets(mod,function() return get_mod("CustomAssets") end))
-function mod.acquire_character(class, callback, chosen)
+function mod.acquire_character(class, callback, chosen, keys)
     local entry = chosen or mod.selected_character(class)
     if not entry then return nil,"no IAS character selected" end
-    return provider:acquire(entry,callback)
+    return provider:acquire(entry,callback,keys)
 end
 function mod.release_character(handle) provider:release(handle) end
 function mod.selected_character(class,profile,relation)

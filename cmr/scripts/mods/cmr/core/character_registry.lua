@@ -34,9 +34,10 @@ end
 
 -- A registrar must explicitly prove readiness. A manifest and the presence
 -- of files on disk cannot prove that the engine can load a package.
-function Registry:ready(entry, provider)
+function Registry:ready(entry, provider, keys)
     if not (entry and entry.assets and provider) then return false end
-    local ok, ready = pcall(provider.ready, provider, entry)
-    return ok and ready == true
+    local ok, ready, reason, detail = pcall(provider.ready, provider, entry, keys)
+    if not ok then return false,"missing_custom_assets",tostring(ready) end
+    return ready == true, reason, detail
 end
 return Registry

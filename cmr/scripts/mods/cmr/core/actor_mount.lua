@@ -167,12 +167,30 @@ return function(mod, create_driver, motion, physics, supports, scope, portrait, 
         return true
     end
 
+    local both,body,arms={"body","arms"},{"body"},{"arms"}
+    local warned={}
+    local function warn_asset(entry,reason,detail)
+        reason=reason or "missing_custom_assets"
+        if warned[reason] then return end
+        warned[reason]=entry
+        local message
+        if reason=="incompatible_api" then
+            message="Detected CustomAssets API "..tostring(detail)..", supported APIs: 1 and 2."
+        elseif reason=="unregistered_asset" then
+            message=tostring(entry.id).." unit "..tostring(detail).." unavailable. Check patcher registration and restart the game."
+        else
+            message="Install and enable CustomAssets before cmr in mod_load_order.txt. "..tostring(detail or "")
+        end
+        mod:warning("cmr ["..reason.."] "..message)
+    end
+
     local function apply(owner,profile,sources,world,slots,view,restore,visible,frame,allowed)
         local entry=allowed and supports(profile) and mod.selected_character(profile.archetype.name,profile,frame.relation)
         local prior=actors[owner]
         if not (entry and entry.runtime_bind and world) then clear(owner,true); failed[owner]=nil; return end
         local identity=sources["3p"] or sources["1p"]
-        if prior and (prior.entry~=entry or prior.world~=world or prior.identity~=identity
+        local keys=tracked[owner]=="local" and both or (view=="1p" and arms or body)
+        if prior and (prior.loaded_keys~=keys or prior.entry~=entry or prior.world~=world or prior.identity~=identity
             or not scope.same(prior.profile,profile)) then
             clear(owner,true)
             prior=nil
@@ -198,13 +216,18 @@ return function(mod, create_driver, motion, physics, supports, scope, portrait, 
         end
         if failure and Managers.time:time("main")<failure.retry then return end
         if not prior then
-            if not mod.assets_ready(entry) then return end
-            prior={entry=entry,profile=profile,world=world,identity=identity,views={},restore=restore,
+            local ready,reason,detail=mod.assets_ready(entry,keys)
+            if not ready then warn_asset(entry,reason,detail); return end
+            prior={loaded_keys=keys,entry=entry,profile=profile,world=world,identity=identity,views={},restore=restore,
                 begun=Managers.time:time("main")}
             actors[owner]=prior
             local handle,err=mod.acquire_character(profile.archetype.name,function(result,message)
                 if actors[owner]==prior then prior.ready,prior.failure=result~=nil,message end
-            end,entry)
+            end,entry,keys)
+            if actors[owner]~=prior then
+                if handle then mod.release_character(handle) end
+                return
+            end
             prior.handle=handle
             prior.failure=err or prior.failure
         end
@@ -230,6 +253,11 @@ return function(mod, create_driver, motion, physics, supports, scope, portrait, 
             prior.hidden=true
             native_slot_visibility(prior,slots,view)
             if owner._reference_name~="PortraitUI" then portrait.replaced(owner,profile) end
+            if not prior.shown then
+                for reason,target in pairs(warned) do
+                    if target==entry or reason~="unregistered_asset" then warned[reason]=nil end
+                end
+            end
             prior.shown=true
         else
             assert(Managers.time:time("main")-(state and state.begun or prior.begun)<15,
@@ -273,7 +301,7 @@ return function(mod, create_driver, motion, physics, supports, scope, portrait, 
             end
             return -- native spectator arms
         end
-        if not player then return end
+        if not player then clear(owner,true); return end
         local profile=player:profile()
         local relation=scope.relation(player,profile)
         guarded(owner,profile,{["3p"]=unit,["1p"]=owner._first_person_unit},alive(unit) and Unit.world(unit),
@@ -294,7 +322,7 @@ return function(mod, create_driver, motion, physics, supports, scope, portrait, 
             and not portrait.item_focus(owner) and portrait.allowed(profile)
             or not is_portrait and (not is_team or mod:get("replace_cutscenes")~=false)
                 and (relation=="self" or is_team and scope.model(mod:get("replacement_scope") or "party",relation,mod:get("replace_hub_players")))
-        if not data then return end
+        if not data then clear(owner,false); return end
         local first=data.first_person_mode
         guarded(owner,profile,{["3p"]=data.unit_3p,["1p"]=data.unit_1p},owner._world,data.slots,
             first and "1p" or "3p",restore_preview,owner._visible,
@@ -341,6 +369,7 @@ return function(mod, create_driver, motion, physics, supports, scope, portrait, 
         return next(manager,world_or_name)
     end)
     local function clear_all()
+        warned={}
         for owner in pairs(actors) do
             busy[owner]=true
             temp("mount_cleanup",clear,owner,true)

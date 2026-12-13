@@ -1,13 +1,15 @@
 # 自定义模型更换系统（CMR）v1.0
 
-本仓库与 `CMR-Core-v1.0.zip` 提供零角色纯净框架；普通玩家想直接选角游玩，请下载七角色整合包 **`CMR-v1.0（编辑版）.zip`**。
+本仓库与 `CustomModelReplacement-Core-v1.0.zip` 提供零角色纯净框架；普通玩家想直接选角游玩，请下载七角色整合包 **`CustomModelReplacement-v1.0-Edit.zip`**。
 
 ## 安装方法
 
-**前置要求**：游戏版本为 **Patch 1.14**，已安装 **Darktide Mod Loader**、**DMF** 和 **CustomAssets**。
+**前置要求**：游戏版本为 **Patch 1.14**，已安装 **Darktide Mod Loader**、**DMF** 和 **CustomAssets 2.x / 3.0.0+**（支持 API 1 / 2，推荐 3.0.0）。
+
+暂勿与 PlayerModelHub 同时替换同一职业（避免双重模型冲突）。
 
 1. **解压到 `mods` 目录**  
-   解压 `CMR-v1.0（编辑版）.zip`（或纯净框架包 `CMR-Core-v1.0.zip`），将里面的 **`cmr`** 文件夹复制到游戏根目录的 `mods` 文件夹下：
+   解压 `CustomModelReplacement-v1.0-Edit.zip`（或纯净框架包 `CustomModelReplacement-Core-v1.0.zip`），将里面的 **`cmr`** 文件夹复制到游戏根目录的 `mods` 文件夹下：
    ```text
    Warhammer 40,000 DARKTIDE\mods\cmr\
    ```
@@ -51,5 +53,13 @@
 ## 作者接入
 
 想基于本框架接入自己的角色模型，请查看 [作者指南（AUTHOR_GUIDE.md）](AUTHOR_GUIDE.md)。
+
+---
+
+## 致谢
+
+- 感谢 B站 UP 主 **@AQ\_Ex**、**@白给带师\\A9** 授权允许基于 IAS 底层架构进行《暗潮》平台移植与开发。
+- 感谢 B站 UP 主 **@Nomura-** 在开发与测试过程中提供的诸多帮助与建议。
+- 感谢前置框架作者（Darktide Mod Loader、DMF、CustomAssets by fviuff）。
 
 > **免责声明**：本 Mod 框架源码基于 MIT 协议开源，完全免费、仅限非商用玩家交流使用，禁止倒卖或商业用途；编辑版及第三方角色模型与贴图版权归原游戏官方及原模型发布者所有，如有侵权联系即删。

@@ -33,7 +33,7 @@ return function(mod,solver,plans,carry_root,math3)
     end
     local function prepare(actor,plan)
         local lead=actor.pieces[1].unit
-        local rig={lead=lead,nodes={},shapes={},order=plan.order,state={count=#plan.nodes},elapsed=0}
+        local rig={lead=lead,nodes={},shape_groups={},order=plan.order,state={count=#plan.nodes},elapsed=0}
         local s=rig.state
         local id=actor.entry.id
         s.short_skirt=plan.short_skirt==true
@@ -63,9 +63,20 @@ return function(mod,solver,plans,carry_root,math3)
                 row.outputs[#row.outputs+1]=out
             end
         end
+        local used,by_node={},{}
+        for _,index in ipairs(s.collider or {}) do used[index]=true end
         for i,d in ipairs(plan.shapes) do
-            if not U.has_node(lead,d[1]) then return nil,d[1] end
-            rig.shapes[i]={node=U.node(lead,d[1]),data=d}
+            if used[i] then
+                if not U.has_node(lead,d[1]) then return nil,d[1] end
+                local node=U.node(lead,d[1])
+                local group=by_node[node]
+                if not group then
+                    group={node=node,shapes={}}
+                    by_node[node]=group
+                    rig.shape_groups[#rig.shape_groups+1]=group
+                end
+                group.shapes[#group.shapes+1]={index=i,data=d}
+            end
         end
         if plan.skirt then
             local skirt=plan.skirt
@@ -85,15 +96,17 @@ return function(mod,solver,plans,carry_root,math3)
 
     local function update_shapes(s,rig)
         local unit=rig.lead
-        for i,row in ipairs(rig.shapes) do
-            local d=row.data
+        for _,row in ipairs(rig.shape_groups) do
             local x,y,z,w=elements(U.world_rotation(unit,row.node))
             local p=U.world_position(unit,row.node)
-            local a,b,c=rotate(x,y,z,w,d[2],d[3],d[4])
-            s.cx[i],s.cy[i],s.cz[i]=p.x+a,p.y+b,p.z+c
-            s.ux[i],s.uy[i],s.uz[i]=rotate(x,y,z,w,d[5],d[6],d[7])
-            s.ox[i],s.oy[i],s.oz[i]=rotate(x,y,z,w,d[8],d[9],d[10])
-            s.wx[i],s.wy[i],s.wz[i]=rotate(x,y,z,w,d[11],d[12],d[13])
+            for _,shape in ipairs(row.shapes) do
+                local i,d=shape.index,shape.data
+                local a,b,c=rotate(x,y,z,w,d[2],d[3],d[4])
+                s.cx[i],s.cy[i],s.cz[i]=p.x+a,p.y+b,p.z+c
+                s.ux[i],s.uy[i],s.uz[i]=rotate(x,y,z,w,d[5],d[6],d[7])
+                s.ox[i],s.oy[i],s.oz[i]=rotate(x,y,z,w,d[8],d[9],d[10])
+                s.wx[i],s.wy[i],s.wz[i]=rotate(x,y,z,w,d[11],d[12],d[13])
+            end
         end
     end
 
